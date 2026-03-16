@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Test - PicBackground</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+        }
+        .upload-box {
+            background: rgba(30, 41, 59, 0.8);
+            border: 3px dashed rgba(99, 102, 241, 0.5);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .upload-box:hover {
+            border-color: #6366f1;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.3);
+        }
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 10px 50px rgba(236, 72, 153, 0.6); }
+        }
+        .upload-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .upload-box p {
+            color: #cbd5e1;
+            margin-bottom: 15px;
+        }
+        .supported-formats {
+            background: rgba(6, 182, 212, 0.15);
+            color: #22d3ee;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+        .preview-area {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            display: none;
+        }
+        .preview-area.active {
+            display: block;
+        }
+        .preview-area img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .log {
+            margin-top: 30px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .log-entry.success { color: #22c55e; }
+        .log-entry.error { color: #ec4899; }
+        .log-entry.info { color: #6366f1; }
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .test-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .test-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📤 Upload Test Page</h1>
+        
+        <div class="upload-box" id="uploadBox">
+            <div class="upload-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+            </div>
+            <h3>Drop your image here</h3>
+            <p>or click to browse</p>
+            <p class="supported-formats">📁 Supports: PNG, JPG, JPEG, WEBP</p>
+            <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+        
+        <div class="preview-area" id="previewArea">
+            <h3 style="margin-bottom: 15px;">🖼️ Image Preview:</h3>
+            <img id="imagePreview" alt="Preview">
+            <div style="margin-top: 15px; padding: 10px; background: rgba(34, 197, 94, 0.2); border-radius: 8px; color: #22c55e;">
+                ✅ Image loaded successfully!
+            </div>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn" onclick="testClick()">🖱️ Test Click</button>
+            <button class="test-btn" onclick="testFileInput()">📂 Test File Input</button>
+            <button class="test-btn" onclick="clearLog()">🗑️ Clear Log</button>
+        </div>
+        
+        <a href="/" class="btn">← Back to Main Site</a>
+        
+        <div class="log" id="logContainer">
+            <div class="log-entry info">Upload test page loaded...</div>
+        </div>
+    </div>
+    
+    <script>
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        const previewArea = document.getElementById('previewArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const logContainer = document.getElementById('logContainer');
+        
+        function log(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            console.log(message);
+        }
+        
+        function testClick() {
+            log('Testing click...', 'info');
+            uploadBox.click();
+        }
+        
+        function testFileInput() {
+            log('Testing file input...', 'info');
+            fileInput.click();
+        }
+        
+        function clearLog() {
+            logContainer.innerHTML = '<div class="log-entry info">Log cleared</div>';
+        }
+        
+        // Upload box click
+        uploadBox.addEventListener('click', () => {
+            log('🖱️ Upload box clicked', 'info');
+            fileInput.click();
+        });
+        
+        // Drag over
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.style.borderColor = '#6366f1';
+            uploadBox.style.transform = 'translateY(-5px)';
+            log('📥 Dragging file over...', 'info');
+        });
+        
+        // Drag leave
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+            uploadBox.style.transform = 'translateY(0)';
+            log('📤 Drag left', 'info');
+        });
+        
+        // Drop
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+            uploadBox.style.transform = 'translateY(0)';
+            
+            log(`📥 Files dropped: ${e.dataTransfer.files.length}`, 'success');
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            log(`📂 File selected: ${e.target.files.length}`, 'success');
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        // Handle file
+        function handleFile(file) {
+            log(`📄 File: ${file.name}`, 'info');
+            log(`   Type: ${file.type}`, 'info');
+            log(`   Size: ${(file.size / 1024).toFixed(2)} KB`, 'info');
+            
+            if (!file.type.startsWith('image/')) {
+                log('❌ Not an image file!', 'error');
+                alert('Please select an image file');
+                return;
+            }
+            
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                log('✅ File loaded successfully', 'success');
+                imagePreview.src = e.target.result;
+                previewArea.classList.add('active');
+                log('✅ Preview displayed', 'success');
+            };
+            
+            reader.onerror = () => {
+                log('❌ Error reading file', 'error');
+                alert('Error reading file');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        log('Upload test page ready', 'success');
+        log('Try clicking the upload box or dropping a file', 'info');
+    </script>
+</body>
+</html>

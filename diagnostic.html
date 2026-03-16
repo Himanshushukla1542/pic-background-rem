@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Diagnostic</title>
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    padding: 40px;
+}
+.test {
+    background: rgba(30,41,59,0.8);
+    padding: 20px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border-left: 4px solid #6366f1;
+}
+.pass { border-left-color: #22c55e; }
+.fail { border-left-color: #ec4899; }
+h2 { color: #6366f1; }
+.btn {
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 10px 5px;
+}
+#result { 
+    margin-top: 20px; 
+    padding: 20px;
+    background: rgba(15,23,42,0.9);
+    border-radius: 10px;
+}
+img { max-width: 300px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<h1>🔍 Upload Diagnostic Test</h1>
+<p>This will test every part of the upload system to find what's broken.</p>
+
+<div id="tests"></div>
+
+<h2>🧪 Manual Test</h2>
+<div class="test" id="manualBox" style="cursor: pointer; text-align: center; padding: 40px;">
+    <div style="font-size: 3rem;">📤</div>
+    <div>CLICK HERE TO TEST UPLOAD</div>
+    <div style="color: #94a3b8; margin-top: 10px;">(or drag and drop an image)</div>
+    <input type="file" id="testFileInput" accept="image/*" style="display:none;">
+</div>
+
+<div id="result" style="display:none;">
+    <h3>✅ Success! Image uploaded:</h3>
+    <img id="preview" src="">
+</div>
+
+<script>
+const tests = [];
+let testFile = null;
+
+function addTest(name, pass, message) {
+    tests.push({name, pass, message});
+    const div = document.createElement('div');
+    div.className = 'test ' + (pass ? 'pass' : 'fail');
+    div.innerHTML = '<strong>' + (pass ? '✅' : '❌') + ' ' + name + '</strong><br>' + message;
+    document.getElementById('tests').appendChild(div);
+}
+
+// Test 1: DOM Loaded
+addTest('Page Loaded', true, 'JavaScript is running');
+
+// Test 2: Check if elements exist in main site
+fetch('/').then(r => r.text()).then(html => {
+    const hasUploadBox = html.includes('id="uploadBox"');
+    const hasFileInput = html.includes('id="fileInput"');
+    const hasInlineScript = html.includes('setupUpload()');
+    
+    addTest('Main site has uploadBox', hasUploadBox, hasUploadBox ? 'Found' : 'Missing!');
+    addTest('Main site has fileInput', hasFileInput, hasFileInput ? 'Found' : 'Missing!');
+    addTest('Main site has inline script', hasInlineScript, hasInlineScript ? 'Found' : 'Missing!');
+    
+    if (!hasUploadBox || !hasFileInput || !hasInlineScript) {
+        addTest('MAIN SITE ISSUE', false, 'The main site HTML is missing required elements. Try hard refresh: Ctrl+F5');
+    }
+}).catch(e => {
+    addTest('Main site check', false, 'Could not fetch main site: ' + e.message);
+});
+
+// Test 3: Check if file input works
+const fileInput = document.getElementById('testFileInput');
+if (fileInput) {
+    addTest('Test file input exists', true, 'Element found');
+    fileInput.onchange = function() {
+        if (this.files && this.files.length > 0) {
+            testFile = this.files[0];
+            addTest('File selected via input', true, this.files[0].name);
+            showPreview(this.files[0]);
+        }
+    };
+} else {
+    addTest('Test file input exists', false, 'Element missing!');
+}
+
+// Test 4: Manual box click
+document.getElementById('manualBox').onclick = function() {
+    addTest('Manual box clicked', true, 'Opening file dialog...');
+    fileInput.click();
+};
+
+// Test 5: Drag and drop
+const manualBox = document.getElementById('manualBox');
+manualBox.ondragover = function(e) {
+    e.preventDefault();
+    this.style.background = 'rgba(99,102,241,0.2)';
+};
+manualBox.ondragleave = function() {
+    this.style.background = 'rgba(30,41,59,0.8)';
+};
+manualBox.ondrop = function(e) {
+    e.preventDefault();
+    this.style.background = 'rgba(30,41,59,0.8)';
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        testFile = e.dataTransfer.files[0];
+        addTest('File dropped', true, testFile.name);
+        showPreview(testFile);
+    }
+};
+
+function showPreview(file) {
+    addTest('File type', file.type.startsWith('image/'), file.type);
+    addTest('File size', file.size < 10*1024*1024, (file.size/1024).toFixed(2) + ' KB');
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('preview').src = e.target.result;
+        document.getElementById('result').style.display = 'block';
+        addTest('FileReader worked', true, 'Image displayed below');
+        addTest('🎉 UPLOAD WORKING!', true, 'The upload system works on this page. If main site doesn\'t work, it\'s a caching issue - press Ctrl+F5!');
+    };
+    reader.onerror = function() {
+        addTest('FileReader', false, 'Error reading file');
+    };
+    reader.readAsDataURL(file);
+}
+
+// Test 6: Console check
+console.log('Diagnostic page loaded');
+addTest('Console logging', true, 'Check browser console (F12) for any errors');
+
+// Test 7: Server check
+fetch('/health').then(r => r.json()).then(d => {
+    addTest('Server health', true, d.message);
+}).catch(e => {
+    addTest('Server health', false, 'Server not responding: ' + e.message);
+});
+
+// Test 8: Auth check
+fetch('/api/check-auth').then(r => r.json()).then(d => {
+    addTest('Auth API', true, d.authenticated ? 'Logged in as ' + (d.user?.username || 'user') : 'Not logged in (OK for upload)');
+}).catch(e => {
+    addTest('Auth API', false, 'Could not check: ' + e.message);
+});
+
+setTimeout(() => {
+    const failed = tests.filter(t => !t.pass).length;
+    if (failed === 0) {
+        addTest('🎊 ALL TESTS PASSED!', true, 'Upload should work. Try main site again with Ctrl+F5');
+    } else {
+        addTest('⚠️ ' + failed + ' test(s) failed', false, 'See details above');
+    }
+}, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PicBackground - Upload Working</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+            color: white;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #6366f1, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 40px;
+        }
+        .upload-box {
+            background: rgba(30, 41, 59, 0.8);
+            border: 3px dashed rgba(99, 102, 241, 0.5);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .upload-box:hover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.3);
+        }
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 10px 50px rgba(236, 72, 153, 0.6); }
+        }
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p { color: #cbd5e1; margin: 5px 0; }
+        .formats {
+            background: rgba(6, 182, 212, 0.15);
+            color: #22d3ee;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        .preview {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            display: none;
+        }
+        .preview.show { display: block; }
+        .preview img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .status {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .status.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+        .status.error {
+            background: rgba(236, 72, 153, 0.2);
+            color: #ec4899;
+            border: 1px solid #ec4899;
+        }
+        .log {
+            margin-top: 30px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .success { color: #22c55e; }
+        .error { color: #ec4899; }
+        .info { color: #6366f1; }
+        .btn-group {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+        .test-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .test-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ Upload Test - WORKING</h1>
+        <p class="subtitle">This page has inline JavaScript - no caching issues!</p>
+        
+        <div class="upload-box" id="uploadBox" onclick="handleUploadClick()">
+            <div class="upload-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+            </div>
+            <h3>Click or Drop Image Here</h3>
+            <p>Upload your photo to test</p>
+            <p class="formats">📁 PNG, JPG, JPEG, WEBP</p>
+            <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)" style="display:none;">
+        </div>
+        
+        <div class="preview" id="preview">
+            <h3 style="margin-bottom: 15px;">📸 Image Preview:</h3>
+            <img id="imagePreview" alt="Preview">
+            <div class="status success" id="statusSuccess" style="display:none;">
+                ✅ Image uploaded successfully! Ready to process.
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="test-btn" onclick="testClick()">🖱️ Test Click</button>
+            <button class="test-btn" onclick="openFilePicker()">📂 Open File Picker</button>
+            <button class="test-btn" onclick="clearLog()">🗑️ Clear Log</button>
+            <a href="/" class="btn">← Back to Main Site</a>
+        </div>
+        
+        <div class="log" id="logContainer">
+            <div class="log-entry info">📝 Page loaded - Ready to test upload...</div>
+        </div>
+    </div>
+    
+    <script>
+        // Inline JavaScript - No caching issues!
+        console.log('✅ Upload test page loaded');
+        
+        function log(message, type = 'info') {
+            const container = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry ' + type;
+            entry.textContent = '[' + new Date().toLocaleTimeString() + '] ' + message;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+            console.log(message);
+        }
+        
+        function handleUploadClick() {
+            log('🖱️ Upload box clicked!', 'info');
+            openFilePicker();
+        }
+        
+        function openFilePicker() {
+            log('📂 Opening file picker...', 'info');
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput) {
+                fileInput.click();
+                log('✅ File picker opened', 'success');
+            } else {
+                log('❌ File input not found!', 'error');
+            }
+        }
+        
+        function handleFileSelect(event) {
+            log('📂 File selected', 'success');
+            const files = event.target.files;
+            if (files && files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+        
+        function processFile(file) {
+            log('📄 File: ' + file.name, 'info');
+            log('   Type: ' + file.type, 'info');
+            log('   Size: ' + (file.size / 1024).toFixed(2) + ' KB', 'info');
+            
+            // Validate
+            if (!file.type.startsWith('image/')) {
+                log('❌ Not an image file!', 'error');
+                alert('Please select an image file (PNG, JPG, etc.)');
+                return;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) {
+                log('❌ File too large (max 10MB)', 'error');
+                alert('File must be less than 10MB');
+                return;
+            }
+            
+            log('✅ File validated', 'success');
+            
+            // Read and display
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                log('✅ File loaded', 'success');
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('preview').classList.add('show');
+                document.getElementById('statusSuccess').style.display = 'block';
+                log('✅ Preview displayed', 'success');
+                log('🎉 Upload successful!', 'success');
+            };
+            
+            reader.onerror = function() {
+                log('❌ Error reading file', 'error');
+                alert('Error reading file');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // Drag and drop support
+        const uploadBox = document.getElementById('uploadBox');
+        
+        uploadBox.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#6366f1';
+            this.style.backgroundColor = 'rgba(99, 102, 241, 0.1)';
+            log('📥 Dragging over...', 'info');
+        });
+        
+        uploadBox.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+            this.style.backgroundColor = 'transparent';
+        });
+        
+        uploadBox.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+            this.style.backgroundColor = 'transparent';
+            
+            const files = e.dataTransfer.files;
+            log('📥 Files dropped: ' + files.length, 'success');
+            
+            if (files && files.length > 0) {
+                processFile(files[0]);
+            }
+        });
+        
+        function testClick() {
+            log('🧪 Testing click handler...', 'info');
+            handleUploadClick();
+        }
+        
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '<div class="log-entry info">Log cleared</div>';
+        }
+        
+        log('✅ Upload system ready!', 'success');
+        log('Click the upload box or drag an image to test', 'info');
+    </script>
+</body>
+</html>

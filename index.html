@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PicBackground Remover - FIXED</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="gradient-orb orb-4"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-text">PicBackground</span>
+                <span class="logo-accent">Remover</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+            </ul>
+            <button class="btn-primary" onclick="scrollToUpload()">🚀 Get Started</button>
+            <button class="btn-secondary" id="loginBtn">👤 Login</button>
+        </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Welcome Back! 👋</h2>
+                <button class="modal-close" onclick="closeLogin()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">Username or Email</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="text" id="loginUsername" placeholder="Enter your username or email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">🔓 Login</button>
+                </form>
+                <div class="modal-footer">
+                    <p>Don't have an account? <a href="#" onclick="showSignupForm(); return false;">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signupModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Create Account 🎉</h2>
+                <button class="modal-close" onclick="closeSignup()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupUsername">Username</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="signupUsername" placeholder="Choose a username" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="signupPassword" placeholder="Create a password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">🚀 Create Account</button>
+                </form>
+                <div class="modal-footer">
+                    <p>Already have an account? <a href="#" onclick="showLoginForm(); return false;">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="text-3d">Remove Backgrounds</span>
+                <br>
+                <span class="text-3d text-gradient">In Seconds</span>
+            </h1>
+            <p class="hero-subtitle">AI-powered background removal tool. Upload your image and get professional results instantly.</p>
+
+            <!-- Upload Area - FIXED -->
+            <div class="upload-container">
+                <div class="upload-box" id="uploadBox" onclick="triggerFileUpload()">
+                    <div class="upload-icon">
+                        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <h3>Click to Upload Image</h3>
+                    <p>or drag and drop your file here</p>
+                    <p class="supported-formats">📁 Supports: PNG, JPG, JPEG, WEBP</p>
+                    <!-- HIDDEN FILE INPUT -->
+                    <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)" style="display:none;">
+                </div>
+
+                <!-- Preview Area -->
+                <div class="preview-container" id="previewContainer" style="display: none;">
+                    <div class="preview-panel">
+                        <div class="preview-header">
+                            <h4>Original Image</h4>
+                            <button class="btn-remove" onclick="removeBackground()">✨ Remove Background</button>
+                        </div>
+                        <div class="image-wrapper">
+                            <img id="originalImage" alt="Original">
+                        </div>
+                    </div>
+
+                    <div class="preview-panel">
+                        <div class="preview-header">
+                            <h4>Background Removed</h4>
+                            <button class="btn-download" id="downloadBtn" onclick="downloadImage()" disabled>💾 Download</button>
+                        </div>
+                        <div class="image-wrapper">
+                            <img id="processedImage" alt="Processed">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-container" id="loadingContainer" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p>Processing your image...</p>
+                    <div class="loading-bar">
+                        <div class="loading-progress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <div class="mouse">
+                <div class="wheel"></div>
+            </div>
+            <p>Scroll Down</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">
+                <span class="text-3d-small">Why Choose Us?</span>
+            </h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Lightning Fast</h3>
+                    <p>Get your background removed in seconds with our advanced AI technology</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Pixel Perfect</h3>
+                    <p>Precise edge detection for clean, professional results every time</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>100% Secure</h3>
+                    <p>Your images are automatically deleted after processing</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🆓</div>
+                    <h3>Free to Use</h3>
+                    <p>No signup required. Start removing backgrounds immediately</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Works Everywhere</h3>
+                    <p>Desktop, tablet, or mobile - works on all devices</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>High Quality</h3>
+                    <p>Download in full resolution with transparent PNG format</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">
+                <span class="text-3d-small">How It Works</span>
+            </h2>
+
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Upload Image</h3>
+                        <p>Select or drag and drop your image into the upload area</p>
+                    </div>
+                </div>
+
+                <div class="step-connector"></div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>AI Processing</h3>
+                        <p>Our AI automatically detects and removes the background</p>
+                    </div>
+                </div>
+
+                <div class="step-connector"></div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Download</h3>
+                        <p>Get your image with transparent background instantly</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing">
+        <div class="container">
+            <h2 class="section-title">
+                <span class="text-3d-small">Simple Pricing</span>
+            </h2>
+
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Free</h3>
+                        <div class="price">$0</div>
+                        <p>Forever</p>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>✓ 5 images per day</li>
+                        <li>✓ Standard quality</li>
+                        <li>✓ PNG download</li>
+                        <li>✗ API access</li>
+                        <li>✗ Batch processing</li>
+                    </ul>
+                    <button class="btn-pricing" onclick="scrollToUpload()">Get Started</button>
+                </div>
+
+                <div class="pricing-card featured">
+                    <div class="badge">Popular</div>
+                    <div class="pricing-header">
+                        <h3>Pro</h3>
+                        <div class="price">$9.99</div>
+                        <p>per month</p>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>✓ Unlimited images</li>
+                        <li>✓ HD quality</li>
+                        <li>✓ PNG & WEBP</li>
+                        <li>✓ API access</li>
+                        <li>✓ Batch processing</li>
+                    </ul>
+                    <button class="btn-pricing primary" onclick="scrollToUpload()">Get Started</button>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Business</h3>
+                        <div class="price">$29.99</div>
+                        <p>per month</p>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>✓ Everything in Pro</li>
+                        <li>✓ 4K quality</li>
+                        <li>✓ Priority support</li>
+                        <li>✓ Custom integration</li>
+                        <li>✓ Team access</li>
+                    </ul>
+                    <button class="btn-pricing" onclick="scrollToUpload()">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <span class="logo-text">PicBackground</span>
+                        <span class="logo-accent">Remover</span>
+                    </div>
+                    <p>Professional background removal powered by AI</p>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Product</h4>
+                        <a href="#">Features</a>
+                        <a href="#">Pricing</a>
+                        <a href="#">API</a>
+                    </div>
+
+                    <div class="footer-column">
+                        <h4>Company</h4>
+                        <a href="#">About</a>
+                        <a href="#">Blog</a>
+                        <a href="#">Careers</a>
+                    </div>
+
+                    <div class="footer-column">
+                        <h4>Support</h4>
+                        <a href="#">Help Center</a>
+                        <a href="#">Contact</a>
+                        <a href="#">Privacy</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 PicBackground Remover. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FIXED JAVASCRIPT - INLINE -->
+    <script>
+        // Global variables
+        let originalFile = null;
+        let processedBlob = null;
+        let currentUser = null;
+
+        console.log('%c🎨 PicBackground Loaded!', 'background: linear-gradient(135deg, #6366f1, #ec4899); color: white; font-size: 16px; padding: 10px;');
+
+        // ========================================
+        // UPLOAD FUNCTIONS - FIXED
+        // ========================================
+        
+        // This function is called when upload box is clicked
+        function triggerFileUpload() {
+            console.log('🖱️ UPLOAD BOX CLICKED!');
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput) {
+                fileInput.click();
+                console.log('✅ File dialog opened');
+            } else {
+                console.error('❌ File input not found!');
+                alert('Error: Upload not configured properly');
+            }
+        }
+
+        // This function is called when file is selected
+        function handleFileSelect(event) {
+            console.log('📂 File selected');
+            const files = event.target.files;
+            
+            if (files && files.length > 0) {
+                processUpload(files[0]);
+            }
+        }
+
+        // Process the uploaded file
+        function processUpload(file) {
+            console.log('🖼️ Processing:', file.name, file.type, file.size);
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                showNotification('Please select an image file (PNG, JPG, etc.)', 'error');
+                return;
+            }
+            
+            // Validate file size (10MB max)
+            if (file.size > 10 * 1024 * 1024) {
+                showNotification('File size must be less than 10MB', 'error');
+                return;
+            }
+            
+            originalFile = file;
+            
+            // Read and display the file
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                console.log('✅ File loaded successfully');
+                
+                // Set image preview
+                const img = document.getElementById('originalImage');
+                if (img) {
+                    img.src = e.target.result;
+                }
+                
+                // Hide upload box, show preview
+                document.getElementById('uploadBox').style.display = 'none';
+                document.getElementById('previewContainer').style.display = 'grid';
+                document.getElementById('downloadBtn').disabled = true;
+                
+                showNotification('Image loaded! Click "Remove Background" to process', 'success');
+            };
+            
+            reader.onerror = function() {
+                console.error('❌ Error reading file');
+                showNotification('Error reading file', 'error');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // Drag and drop support
+        const uploadBox = document.getElementById('uploadBox');
+        if (uploadBox) {
+            uploadBox.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#6366f1';
+                this.style.background = 'rgba(99,102,241,0.1)';
+            });
+            
+            uploadBox.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(99,102,241,0.5)';
+                this.style.background = 'transparent';
+            });
+            
+            uploadBox.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(99,102,241,0.5)';
+                this.style.background = 'transparent';
+                
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    processUpload(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        // ========================================
+        // BACKGROUND REMOVAL
+        // ========================================
+        async function removeBackground() {
+            if (!originalFile) {
+                showNotification('Please select an image first', 'error');
+                return;
+            }
+            
+            // Check if logged in
+            if (!currentUser) {
+                showNotification('Please login to remove backgrounds', 'error');
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('previewContainer').style.display = 'none';
+            document.getElementById('loadingContainer').style.display = 'block';
+            
+            try {
+                const formData = new FormData();
+                formData.append('image', originalFile);
+                
+                const response = await fetch('/remove-background', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to process image');
+                }
+                
+                processedBlob = await response.blob();
+                const imageUrl = URL.createObjectURL(processedBlob);
+                
+                document.getElementById('processedImage').src = imageUrl;
+                document.getElementById('previewContainer').style.display = 'grid';
+                document.getElementById('loadingContainer').style.display = 'none';
+                document.getElementById('downloadBtn').disabled = false;
+                
+                showNotification('Background removed successfully!', 'success');
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('previewContainer').style.display = 'grid';
+                document.getElementById('loadingContainer').style.display = 'none';
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        // ========================================
+        // DOWNLOAD
+        // ========================================
+        function downloadImage() {
+            if (!processedBlob) {
+                showNotification('No image to download', 'error');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(processedBlob);
+            link.download = 'picbackground-' + Date.now() + '.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Image downloaded!', 'success');
+        }
+
+        // ========================================
+        // LOGIN/SIGNUP
+        // ========================================
+        function showLoginForm() {
+            document.getElementById('signupModal').classList.remove('active');
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function showSignupForm() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('signupModal').classList.add('active');
+        }
+
+        function closeLogin() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function closeSignup() {
+            document.getElementById('signupModal').classList.remove('active');
+        }
+
+        // Login form submit
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('loginBtn').style.display = 'none';
+                    document.getElementById('loginModal').classList.remove('active');
+                    showNotification('Welcome back, ' + data.user.username + '!', 'success');
+                } else {
+                    showNotification(data.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showNotification('Login failed', 'error');
+            }
+        });
+
+        // Signup form submit
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            try {
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, email, password})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('loginBtn').style.display = 'none';
+                    document.getElementById('signupModal').classList.remove('active');
+                    showNotification('Account created!', 'success');
+                } else {
+                    showNotification(data.error || 'Signup failed', 'error');
+                }
+            } catch (error) {
+                showNotification('Signup failed', 'error');
+            }
+        });
+
+        // ========================================
+        // UTILITY FUNCTIONS
+        // ========================================
+        function scrollToUpload() {
+            document.querySelector('.upload-container').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            // Create notification
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.innerHTML = '<span>' + message + '</span><button onclick="this.parentElement.remove()">×</button>';
+            
+            let color = '#6366f1';
+            if (type === 'success') color = '#22c55e';
+            if (type === 'error') color = '#ec4899';
+            
+            notif.style.cssText = 'position:fixed;top:100px;right:20px;padding:15px 25px;background:' + color + ';color:white;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.3);display:flex;align-items:center;gap:15px;z-index:10000;animation:slideIn 0.3s';
+            
+            if (!document.querySelector('#notif-style')) {
+                const style = document.createElement('style');
+                style.id = 'notif-style';
+                style.textContent = '@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}';
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(notif);
+            setTimeout(() => { if (notif.parentElement) notif.remove(); }, 5000);
+        }
+
+        // Check auth on load
+        fetch('/api/check-auth').then(r => r.json()).then(data => {
+            if (data.authenticated) {
+                currentUser = data.user;
+                document.getElementById('loginBtn').style.display = 'none';
+            }
+        }).catch(() => {});
+
+        console.log('✅ Upload system ready - Click the upload box to test!');
+    </script>
+</body>
+</html>
